@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -28,6 +29,7 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
     "Referer": BASE_URL,
+    "Connection": "close",
 }
 
 TELEGRAM_LIMIT = 3800
@@ -92,8 +94,22 @@ def parse_product_box(box: Tag) -> Product | None:
 
 def fetch_products(session: requests.Session, url: str) -> list[Product]:
     """Tải trang danh sách sản phẩm và parse toàn bộ .product-box-2hand."""
-    resp = session.get(url, headers=HEADERS, timeout=25)
-    resp.raise_for_status()
+    print(f"Đang tải: {url}")
+    last_err: Exception | None = None
+    resp: requests.Response | None = None
+    for attempt in range(1, 4):
+        try:
+            resp = session.get(url, headers=HEADERS, timeout=25)
+            resp.raise_for_status()
+            break
+        except requests.RequestException as exc:
+            last_err = exc
+            print(f"Thử lần {attempt}/3 thất bại ({url}): {exc}", file=sys.stderr)
+            if attempt < 3:
+                time.sleep(2 * attempt)
+    if resp is None:
+        assert last_err is not None
+        raise last_err
     resp.encoding = resp.apparent_encoding or "utf-8"
 
     soup = BeautifulSoup(resp.text, "html.parser")
