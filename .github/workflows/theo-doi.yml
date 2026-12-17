@@ -2,7 +2,7 @@ name: Theo doi 2handland
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # mỗi 15 phút (GitHub có thể trễ vài phút)
+    - cron: "*/10 * * * *"   # mỗi 15 phút (GitHub có thể trễ vài phút)
   workflow_dispatch:          # cho phép bấm chạy tay
 
 permissions:
