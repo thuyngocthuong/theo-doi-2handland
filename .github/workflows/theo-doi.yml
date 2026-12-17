@@ -2,7 +2,7 @@ name: Theo doi 2handland
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # mỗi 15 phút (GitHub có thể trễ vài phút)
+    - cron: "*/10 * * * *"   # mỗi 10 phút (GitHub có thể trễ vài phút)
   workflow_dispatch:          # cho phép bấm chạy tay
 
 permissions:
@@ -39,5 +39,12 @@ jobs:
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
             git add da_thay.json
+            if ! git diff --staged --quiet; then
+              git commit -m "cap nhat trang thai"
+              git pull --rebase
+              git push
+            fi
+          fi
+
             git diff --staged --quiet || (git commit -m "cap nhat trang thai" && git push)
           fi
