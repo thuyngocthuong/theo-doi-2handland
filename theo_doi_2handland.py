@@ -259,7 +259,11 @@ def main() -> int:
 
     session = requests.Session()
     newest_items = fetch_products(session, NEWEST_URL)
-    discount_items = fetch_products(session, DISCOUNT_URL)
+    try:
+        discount_items = fetch_products(session, DISCOUNT_URL)
+    except requests.RequestException as exc:
+        print(f"Cảnh báo: Không tải được trang giảm giá ({exc}), tiếp tục với danh sách mới nhất.", file=sys.stderr)
+        discount_items = []
 
     products_state, discounted_state, is_first_run = load_state(STATE_FILE)
 
