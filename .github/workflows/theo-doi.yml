@@ -1,0 +1,43 @@
+name: Theo doi 2handland
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # mỗi 15 phút (GitHub có thể trễ vài phút)
+  workflow_dispatch:          # cho phép bấm chạy tay
+
+permissions:
+  contents: write             # để lưu file da_thay.json
+
+concurrency:
+  group: theo-doi
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cai thu vien
+        run: pip install -r requirements.txt
+
+      - name: Kiem tra hang moi / giam gia
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python theo_doi_2handland.py
+
+      - name: Luu trang thai
+        run: |
+          if [ -f da_thay.json ]; then
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add da_thay.json
+            git diff --staged --quiet || (git commit -m "cap nhat trang thai" && git push)
+          fi
